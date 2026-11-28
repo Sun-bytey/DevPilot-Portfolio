@@ -1,0 +1,79 @@
+[build-system]
+requires = ["hatchling>=1.27,<2"]
+build-backend = "hatchling.build"
+
+[project]
+name = "devpilot"
+version = "0.0.1"
+description = "DevPilot development scaffold"
+requires-python = ">=3.12,<3.13"
+dependencies = [
+  "fastapi>=0.115,<1",
+  "uvicorn[standard]>=0.34,<1",
+  "pydantic>=2.10,<3",
+  "pydantic-settings>=2.7,<3",
+  "sqlalchemy[asyncio]>=2.0,<2.1",
+  "psycopg[binary,pool]>=3.2,<4",
+  "alembic>=1.14,<2",
+  "pgvector>=0.3,<1",
+  "redis>=5,<7",
+  "celery[redis]>=5.5,<6",
+  "langchain>=1,<2",
+  "langgraph>=1,<2",
+  "langgraph-checkpoint-postgres>=3,<4",
+  "mcp>=1,<2",
+  "httpx>=0.28,<1",
+  "rank-bm25>=0.2.2,<1",
+  "jieba>=0.42.1,<1",
+  "markdown-it-py>=3,<5",
+  "pypdf>=5,<7",
+  "argon2-cffi>=23.1,<26",
+  "python-multipart>=0.0.20,<1",
+  "fastembed>=0.7,<1",
+  "tokenizers>=0.23,<0.24",
+]
+
+[dependency-groups]
+dev = [
+  "ruff>=0.11,<1",
+  "mypy>=1.15,<2",
+  "pytest>=8,<10",
+  "pytest-asyncio>=0.25,<2",
+  "pytest-cov>=6,<8",
+  "playwright>=1.64,<1.65",
+  "reportlab>=4.4,<5",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/devpilot"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+files = ["src/devpilot"]
+
+[[tool.mypy.overrides]]
+module = ["celery.*", "kombu.*"]
+ignore_missing_imports = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".."]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+asyncio_default_test_loop_scope = "function"
+markers = ["integration: requires real PostgreSQL/pgvector and Redis"]
+addopts = "-ra --import-mode=importlib"
+
+[tool.coverage.run]
+source = ["devpilot"]
+branch = true
+concurrency = ["thread", "greenlet"]
+patch = ["subprocess"]

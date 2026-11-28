@@ -1,0 +1,18 @@
+{
+  "version": "deepseek-2026-11-15-peak-upper-v1",
+  "entries": [
+    {
+      "provider": "deepseek",
+      "model": "deepseek-flash",
+      "base_url": "https://api.deepseek.com",
+      "currency": "CNY",
+      "unit_tokens": 1000000,
+      "input_uncached": "2",
+      "input_cached": "0.04",
+      "output": "8",
+      "basis": "peak_upper_bound",
+      "source_url": "https://api-docs.deepseek.com/zh-cn/quick_start/pricing/",
+      "checked_at": "2026-11-15"
+    }
+  ]
+}

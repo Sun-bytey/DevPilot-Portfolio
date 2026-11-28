@@ -1,0 +1,8 @@
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
+*.png binary
+*.pdf binary
+
+# Frozen v2 holdout hashes include the original line endings.
+evals/datasets/heldout-v2.jsonl -text !eol

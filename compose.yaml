@@ -1,0 +1,100 @@
+name: devpilot
+
+x-backend: &backend
+  build:
+    context: .
+    dockerfile: backend/Dockerfile
+  env_file: .env
+  environment:
+    PROJECT_ROOT: /app
+    DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-devpilot}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-devpilot}
+    REDIS_URL: redis://redis:6379/0
+  volumes: ["./var/uploads:/app/var/uploads", "./var/models:/app/var/models", "execution-locks:/app/var/execution-locks"]
+
+services:
+  postgres:
+    image: pgvector/pgvector:0.8.1-pg16
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-devpilot}
+      POSTGRES_DB: ${POSTGRES_DB:-devpilot}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Create .env before starting}
+    ports: ["127.0.0.1:15433:5432"]
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./deploy/postgres-init.sql:/docker-entrypoint-initdb.d/10-vector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  redis:
+    image: redis:7.4-alpine
+    command: ["redis-server", "--appendonly", "yes"]
+    ports: ["127.0.0.1:16383:6379"]
+    volumes: ["redis-data:/data"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  migrate:
+    <<: *backend
+    command: ["/app/backend/.venv/bin/python", "-m", "devpilot.cli", "db", "upgrade"]
+    depends_on:
+      postgres: { condition: service_healthy }
+    restart: "no"
+
+  api:
+    <<: *backend
+    ports: ["127.0.0.1:8103:8103"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/app/backend/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8103/api/v1/health/ready', timeout=3)"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 15s
+
+  web:
+    build:
+      context: .
+      dockerfile: frontend/Dockerfile
+    ports: ["127.0.0.1:5103:80"]
+    depends_on:
+      api: { condition: service_healthy }
+
+  worker-agent:
+    <<: *backend
+    command: ["/app/backend/.venv/bin/celery", "-A", "devpilot.worker:app", "worker", "-Q", "agent", "--concurrency=1", "--loglevel=INFO"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  worker-index:
+    <<: *backend
+    command: ["/app/backend/.venv/bin/celery", "-A", "devpilot.worker:app", "worker", "-Q", "index", "--concurrency=1", "--loglevel=INFO"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+
+  dispatcher:
+    <<: *backend
+    command: ["/app/backend/.venv/bin/python", "-m", "devpilot.jobs.dispatcher"]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD", "/app/backend/.venv/bin/python", "-c", "import pathlib,time; p=pathlib.Path('/app/var/dispatcher-heartbeat'); assert p.exists() and time.time()-p.stat().st_mtime<15"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+volumes:
+  execution-locks:
+  postgres-data:
+  redis-data:

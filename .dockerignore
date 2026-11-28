@@ -1,0 +1,12 @@
+.git
+.tools
+.env
+var
+**/.venv
+**/__pycache__
+**/node_modules
+**/dist
+**/.mypy_cache
+**/.ruff_cache
+.playwright-cli
+output

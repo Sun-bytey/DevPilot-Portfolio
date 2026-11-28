@@ -1,0 +1,11 @@
+name: Real-model evaluation (not implemented)
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  evaluation:
+    runs-on: ubuntu-latest
+    steps:
+      - run: |
+          echo 'Real-model evaluation is not implemented. Follow DP-031 before enabling this workflow.'
+          exit 1

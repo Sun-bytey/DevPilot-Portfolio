@@ -1,0 +1,90 @@
+{
+  "version": "s06-corpus-v1",
+  "sources": [
+    {
+      "filename": "checkout-policy-v2.1.md",
+      "source_id": "demoshop-checkout-policy-v2.1",
+      "product_version": "v2.1",
+      "sha256": "b09e0bce687b3e1d812ce72ab630e168597b93d011f3de2f30d48a3d63cb7fce"
+    },
+    {
+      "filename": "claims-v1.md",
+      "source_id": "demoshop-claims",
+      "product_version": "v1",
+      "sha256": "88d3eb49916876ba4a667082670c8e23b0d776c6ac5f69c7711c11e4e00c0eee"
+    },
+    {
+      "filename": "claims-v2.1.md",
+      "source_id": "demoshop-claims",
+      "product_version": "v2.1",
+      "sha256": "e8085304d6b3a2a850d0f373356503e8bc5a791fea7b54de1a501fd3ec2021ca"
+    },
+    {
+      "filename": "claims-v2.md",
+      "source_id": "demoshop-claims",
+      "product_version": "v2",
+      "sha256": "39aa400f64d4a79d0a082e12e94a7aae67d3ec675c752ec4959ce470167db331"
+    },
+    {
+      "filename": "conflict-client-note.md",
+      "source_id": "demoshop-conflict-client-note",
+      "product_version": "v2.1",
+      "sha256": "f976806a2c102d58b0068510b19b3a6e2699d37d83f69d84502b8f1f176840b5"
+    },
+    {
+      "filename": "conflict-server-note.md",
+      "source_id": "demoshop-conflict-server-note",
+      "product_version": "v2.1",
+      "sha256": "adee7b695fc986eaac213b08d99ffa0b969fe0859025104d38b3f6d7ffbeb7a0"
+    },
+    {
+      "filename": "database-constraints.md",
+      "source_id": "demoshop-database-constraints",
+      "product_version": "v2.1",
+      "sha256": "5d4b11a0039098a316f21c753e45605e2a9fddffc45c96985e2232d7a9b3b7c0"
+    },
+    {
+      "filename": "error-codes.md",
+      "source_id": "demoshop-error-codes",
+      "product_version": "*",
+      "sha256": "b387405104b2b744c3f77636f0271b04b0cae87b6c1f767866d35aa89b24b4d2"
+    },
+    {
+      "filename": "incident-runbook-v2.1.pdf",
+      "source_id": "demoshop-incident-runbook-v2.1",
+      "product_version": "v2.1",
+      "sha256": "d0d55c72f948ed6e5f094300c63af39a69c0e9f6a569b90c41220e833bb7eb27"
+    },
+    {
+      "filename": "issue-template.md",
+      "source_id": "demoshop-issue-template",
+      "product_version": "*",
+      "sha256": "5db1a04fcf8e85fecf259910d6c1549d73308967b6039b172ce3e1dfaa2a6825"
+    },
+    {
+      "filename": "overview.md",
+      "source_id": "demoshop-overview",
+      "product_version": "*",
+      "sha256": "cff00096f6ad505e4baf3f20a2bd76063c7014bd9cb7c92baa6b1c4c38d633fd"
+    },
+    {
+      "filename": "release-notes.md",
+      "source_id": "demoshop-release-notes",
+      "product_version": "*",
+      "sha256": "6ac08a206a451458d857ce71d7c6dc479947f63f12e8b5a6a2f18a658b89cfe5"
+    },
+    {
+      "filename": "troubleshooting.md",
+      "source_id": "demoshop-troubleshooting",
+      "product_version": "*",
+      "sha256": "31b302195bd810e8e21dfab6c879f932d16f2afd22940670fa57402f9096487f"
+    },
+    {
+      "filename": "webhook-policy-v2.1.md",
+      "source_id": "demoshop-webhook-policy-v2.1",
+      "product_version": "v2.1",
+      "sha256": "4e65d585d01f7a7bf6618f61052d0df057f16acc0e99b8c7c683d3bbe71f1171"
+    }
+  ],
+  "origin": "self-authored simulation"
+}

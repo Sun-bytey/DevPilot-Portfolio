@@ -1,0 +1,5 @@
+services:
+  api:
+    volumes:
+      - ./backend/src:/app/backend/src
+    command: ["/app/backend/.venv/bin/uvicorn", "devpilot.main:app", "--host", "0.0.0.0", "--port", "8103", "--reload"]

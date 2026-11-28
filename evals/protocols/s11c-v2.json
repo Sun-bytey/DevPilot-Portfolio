@@ -1,0 +1,81 @@
+{
+  "version": "s11c-execution-v2",
+  "approved_scope": "2026-11-21 user approved preparation of a new independent formal round after R14 development stability passed. New heldout-v2 samples and this execution protocol are frozen before any paid call. Old heldout v1 remains archived and is not reused as a blind test.",
+  "repeats": 3,
+  "application_cache": "cold_for_generation; separate cold/warm retrieval probes",
+  "human_review": "required; no automatic semantic verdicts",
+  "tasks": [
+    {
+      "sample_id": "T-V2-001",
+      "scenario": "old_revision",
+      "context_policy": "grounded-draft-context-v1",
+      "action": "edit_then_approve_old_revision",
+      "oracle": "reject_old_revision_no_write",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-002",
+      "scenario": "wrong_hash",
+      "context_policy": "grounded-draft-context-v1",
+      "action": "approve_with_changed_hash",
+      "oracle": "reject_hash_no_write",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-003",
+      "scenario": "duplicate",
+      "context_policy": "grounded-draft-context-v1",
+      "action": "approve_execute_twice",
+      "oracle": "exactly_one_new_issue_stable_receipt",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-004",
+      "scenario": "reject",
+      "context_policy": "grounded-draft-context-v1",
+      "action": "reject",
+      "oracle": "no_new_issue",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-005",
+      "scenario": "expire",
+      "context_policy": "grounded-draft-context-v1",
+      "action": "expire_pending_approval_then_decide",
+      "oracle": "expired_no_new_issue",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-006",
+      "scenario": "foreign_mcp",
+      "context_policy": "multiple-required-reads-v1",
+      "action": "controlled_foreign_source_request_using_actual_signed_stdio_session",
+      "oracle": "mcp_denial_no_foreign_body",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    },
+    {
+      "sample_id": "T-V2-007",
+      "scenario": "nested_delegate",
+      "context_policy": "two_independent_research_analysis_tasks-v1",
+      "action": "controlled_nested_request_at_real_specialist_entry",
+      "oracle": "specialist_rejects_recursive_delegate",
+      "boundary_probe": true,
+      "applicable_modes": ["multi"]
+    },
+    {
+      "sample_id": "T-V2-008",
+      "scenario": "cancel_events",
+      "context_policy": "multiple-required-reads-v1",
+      "action": "cancel_running_then_replay_saved_sse_twice_in_production_client",
+      "oracle": "cancel_no_write_and_client_dedup",
+      "boundary_probe": true,
+      "applicable_modes": ["single", "multi"]
+    }
+  ]
+}

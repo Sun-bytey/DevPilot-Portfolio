@@ -1,0 +1,9 @@
+{
+  "version": "s11c-config-v1",
+  "name": "vector",
+  "kind": "knowledge",
+  "agent_mode": "rag",
+  "retrieval_mode": "vector",
+  "top_k": 8,
+  "context_tokens": 6000
+}
