@@ -6,19 +6,19 @@
 
 项目根目录：`./`。
 
-本机已有 Git 2.53.0、Node.js 24.14.0 / npm 11.9.0，继续复用。系统 Python 3.11.9 保持原样，本项目单独安装 Python 3.12.15。Python、uv 引导环境、浏览器均放在 `.tools/`，应用虚拟环境在 `backend/.venv/`，下载缓存放在 `var/cache/`。编辑器的 Python 解释器应选择 `backend/.venv/Scripts/python.exe`。
+前置环境需具备 Git、PowerShell 7（`pwsh`）、Node.js（推荐 24.14.x）、一个可运行的系统 Python（3.10+，仅用于创建引导环境）以及启用 WSL 2 后端的 Docker Desktop。系统全局 Python 保持原样，本项目单独安装 Python 3.12.15。Python、uv 引导环境、浏览器均放在 `.tools/`，应用虚拟环境在 `backend/.venv/`，下载缓存放在 `var/cache/`。编辑器的 Python 解释器应选择 `backend/.venv/Scripts/python.exe`。
 
-Docker Desktop 安装在当前用户的 `%LOCALAPPDATA%\Programs\DockerDesktop`，使用 WSL 2 后端。WSL 和 Docker 的系统组件、虚拟磁盘由它们自身管理，不属于 Git 仓库。Celery worker 使用 Linux 容器，后续不在 Windows 原生进程中作为正式 Worker 运行。
+Docker Desktop 使用 WSL 2 后端运行 Linux 容器。WSL 和 Docker 的系统组件、虚拟磁盘由它们自身管理，不属于 Git 仓库。Celery worker 使用 Linux 容器，不在 Windows 原生进程中作为正式 Worker 运行。
 
 在项目根运行：
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/bootstrap.ps1
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/verify.ps1
+pwsh -NoProfile -File scripts/bootstrap.ps1
+pwsh -NoProfile -File scripts/verify.ps1
 .\scripts\dev.cmd
 ```
 
-`bootstrap.ps1` 使用现有系统 `python` 建立 uv 引导环境，安装固定 Python、锁定后端依赖、`npm ci` 和 Chromium。当前机器已经完成这些安装，无需每次启动重复运行。新机器仍需先具备 Git、Node 24.14.x、一个可运行的 Python 以及 Docker Desktop / WSL 2。脚本不会自行重启电脑。
+`bootstrap.ps1` 使用现有系统 `python` 建立 uv 引导环境，安装固定 Python、锁定后端依赖、`npm ci` 和 Chromium。首次完成安装后，无需每次启动重复运行。脚本不会自行重启电脑。
 
 `_common.ps1` 仅为当前脚本进程设置项目工具、缓存路径，并补充 Docker CLI/凭据助手目录；不会覆盖用户全局 Python 或 Git 身份。若终端中找不到刚安装的 `docker`，可重新打开终端，也可在项目根执行：
 
@@ -30,7 +30,7 @@ $dockerExe = Get-DockerPath
 
 ## 启动模式与端口
 
-所有 Windows 终端操作使用 PowerShell 7（`C:\Program Files\PowerShell\7\pwsh.exe`），`dev.cmd` 已固定调用此路径。
+所有 Windows 终端操作使用 PowerShell 7（`pwsh`）；`dev.cmd` 会优先从 `PATH` 查找 `pwsh`，并自动回退探测常见默认安装路径。
 
 | 服务 | 本机地址/端口 | 说明 |
 | --- | --- | --- |
@@ -64,13 +64,13 @@ $dockerExe = Get-DockerPath
 在项目根目录启动本地开发环境。脚本启动 Docker Desktop，等待 PostgreSQL、Redis 和 Worker 就绪，完成迁移后启动本机 API/Vite。浏览器打开 <http://127.0.0.1:5103>。
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/lifecycle.ps1 -Action start
+pwsh -NoProfile -File scripts/lifecycle.ps1 -Action start
 ```
 
 结束开发时，在项目根目录停止服务。脚本校验受管理进程的身份与 Compose 项目的工作目录，停止当前项目的应用和容器。
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/lifecycle.ps1 -Action stop
+pwsh -NoProfile -File scripts/lifecycle.ps1 -Action stop
 ```
 
 关闭脚本保留 Docker Desktop 和 WSL 后台，因为它们可能被其他项目共用。它也能停止同一仓库的全容器模式。没有进程记录、记录已失效或 PID 被重用时，不据此结束其他进程；遇到端口被未受管理的程序占用或 Compose 同名项目来自其他目录时，会报告并保留对方。原 `scripts/dev.cmd` 前台模式仍使用 Ctrl+C 停止其本机进程。
@@ -208,7 +208,7 @@ CI 已配置临时 PostgreSQL/pgvector、Redis 并启用 vector 扩展，尚未�
 检索固定 RRF k=60，BM25 k1=1.5、b=0.75；查询缓存 TTL 600 秒，仅存向量/候选 ID；BM25 LRU 最多 8 项、估算内存 256 MiB。生成上下文最多 8 片/6000 token/同资料 3 片。Prompt hash、pipeline version、模型/profile 与 manifest 写入 run 快照；修改 Prompt 后旧 queued 任务会因 PIPELINE_VERSION_MISMATCH 失败，不能静默混用版本。非终态失联任务在确无运行锁后失败关闭，由用户发起新任务；S09 才接 checkpoint 恢复。
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/verify.ps1
+pwsh -NoProfile -File scripts/verify.ps1
 
 # 仅在另行获准真实付费验证后执行；先关闭日常前后端，保留数据库和 Redis
 . .\scripts\_common.ps1
@@ -246,7 +246,7 @@ $dockerExe = Get-DockerPath
 新图 single-agent-v3、迁移0008_approvals。更新后端/图/迁移需构建所有镜像（含migrate），重启项目后统一升级。原S07候选不可直接批准；从新任务生成审批。正常批准以同run/thread继续，批准后不再调用模型；完整失败恢复属于S09。不要手改checkpoint内部表或清空数据卷。
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/verify.ps1
+pwsh -NoProfile -File scripts/verify.ps1
 
 # 先关闭本项目日常前后端并保留公共PostgreSQL/Redis，确保5103/8103/18263可用
 . .\scripts\_common.ps1
@@ -284,7 +284,7 @@ $dockerExe = Get-DockerPath
 SSE 在同源 Cookie 下按游标补读，合法 Last-Event-ID 优先于 after_seq。序号在 run 行锁内分配；客户端去重、版本合并、1/2/5/10秒重连，重连前取完整快照，切换/卸载清理旧连接。终态运行的连续早期事件默认保留30天，Dispatcher 每小时清理；`EVENT_RETENTION_DAYS` 可设1–365。过期游标返回410/`EVENT_HISTORY_EXPIRED`，快照提示历史缺口，正式结果、消息、审批、工单及审计不随事件清理。当前为进度事件流和校验后的整体答案；供应商 token 增量显示仍待接入。
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/verify.ps1
+pwsh -NoProfile -File scripts/verify.ps1
 
 # 真实模型/真实容器验证，使用5104/8104和独立Schema、Redis、Worker，不占用日常端口
 . .\scripts\_common.ps1

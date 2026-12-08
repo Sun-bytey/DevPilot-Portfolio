@@ -62,7 +62,7 @@ ChatClient 的 `complete()`、`stream()` 返回项目自己的 `ChatResult` / `S
 在项目根目录使用 PowerShell 7，先运行既有 bootstrap。它不会覆盖已有 `.env`：
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/bootstrap.ps1
+pwsh -NoProfile -File scripts/bootstrap.ps1
 ```
 
 在 PowerShell 7 交互终端加载项目环境后，使用已锁定依赖中的 Hugging Face Hub 下载指定 revision，仅取模型所需五个文件：
@@ -84,7 +84,7 @@ EMBEDDING_MODEL_PATH=var/models/fastembed/models--Qdrant--bge-small-zh-v1.5/snap
 EMBEDDING_MODEL_SHA256=1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38
 ```
 
-下载失败时先处理网络或完整性，不更换来源、关闭 TLS 校验或填造向量。当前机器已经完成下载、校验和真实推理，无需重复下载。模型缓存和原始权重不提交 Git。
+下载失败时先处理网络或完整性，不更换来源、关闭 TLS 校验或填造向量。完成首次下载与 SHA-256 校验后即可离线复用，无需重复下载。模型缓存和原始权重不提交 Git。
 
 ## 验证入口与费用
 
@@ -93,7 +93,7 @@ S05 已将这个固定本机模型用于 Linux index Worker 的真实批量索�
 确定性验证需要真实 PostgreSQL/Redis，不进行付费模型调用：
 
 ```powershell
-& 'C:\Program Files\PowerShell\7\pwsh.exe' -NoProfile -File scripts/verify.ps1
+pwsh -NoProfile -File scripts/verify.ps1
 ```
 
 真实探针会收费，必须重新确认预算后由操作者显式运行；以下是命令参考，普通开发不重复执行：
