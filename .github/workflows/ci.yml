@@ -8,6 +8,12 @@ jobs:
     env:
       DATABASE_URL: postgresql+psycopg://devpilot:ci-only-password@127.0.0.1:15433/devpilot
       REDIS_URL: redis://127.0.0.1:16383/0
+      EMBEDDING_PROVIDER: fastembed
+      EMBEDDING_MODEL: BAAI/bge-small-zh-v1.5
+      EMBEDDING_DIM: '512'
+      EMBEDDING_PROFILE: bge-small-zh-v1.5-512-46fbe35-v1
+      EMBEDDING_MODEL_PATH: var/models/bge-small-zh-v1.5
+      EMBEDDING_MODEL_SHA256: 1294ea4b6331115a353d81f96b85e8c8d7fdcc284453d5b2fab5b016230aad38
     services:
       postgres:
         image: pgvector/pgvector:0.8.1-pg16
@@ -36,6 +42,30 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: uv sync --project backend --frozen
+      - name: Cache pinned local embedding weights
+        id: embedding-cache
+        uses: actions/cache@v4
+        with:
+          path: var/models/bge-small-zh-v1.5
+          key: bge-small-zh-v1.5-46fbe35-1294ea4b6331
+      - name: Download pinned local embedding weights
+        if: steps.embedding-cache.outputs.cache-hit != 'true'
+        run: |
+          uv run --project backend python - <<'PY'
+          from huggingface_hub import snapshot_download
+          snapshot_download(
+              repo_id='Qdrant/bge-small-zh-v1.5',
+              revision='46fbe35fd4374a00fee7de77dfddaeb6dd6a2c59',
+              local_dir='var/models/bge-small-zh-v1.5',
+              allow_patterns=[
+                  'config.json',
+                  'model_optimized.onnx',
+                  'special_tokens_map.json',
+                  'tokenizer.json',
+                  'tokenizer_config.json',
+              ],
+          )
+          PY
       - name: Enable vector extension in the disposable CI database
         run: |
           uv run --project backend python - <<'PY'
